@@ -560,8 +560,12 @@ const server = http.createServer(async (req, res) => {
       id, object: 'model', created: now, owned_by: 'openai-web',
       description: engines[id].label || undefined,
     }));
-    // 把常见别名也报上去,方便客户端下拉框里直接选
+    // 把常见别名也报上去,方便客户端下拉框里直接选。
+    // 注意必须去重:有些客户端(如 WorkBuddy)对重复 id 会直接判 INVALID_PARAMS。
+    const seen = new Set(data.map((m) => m.id));
     for (const a of Object.keys(ALIASES)) {
+      if (seen.has(a)) continue;
+      seen.add(a);
       data.push({ id: a, object: 'model', created: now, owned_by: 'openai-web', description: 'chatgpt-web 的别名(同源)' });
     }
     return json(res, 200, { object: 'list', data });
