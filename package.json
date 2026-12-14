@@ -1,0 +1,25 @@
+{
+  "name": "chatgpt-web-api",
+  "version": "1.0.0",
+  "description": "OpenAI-compatible API proxy driving web ChatGPT (chatgpt.com) via local Chrome CDP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node lib/selfsetup.js",
+    "doctor": "node lib/selfsetup.js --check-only",
+    "watchdog": "node watchdog.js",
+    "test": "node test/parser.test.js",
+    "live": "node test/live.js"
+  },
+  "keywords": [
+    "chatgpt",
+    "openai-compatible",
+    "cdp",
+    "playwright",
+    "proxy"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

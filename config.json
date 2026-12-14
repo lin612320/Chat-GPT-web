@@ -1,0 +1,45 @@
+{
+  "dailyLimit": 500,
+  "comment": "dailyLimit: 每日请求上限(本地计数,网页端不公开真实额度)。ChatGPT 网页版比 Gemini 快、上下文也大,所以这里给得比 gemini-web-api 宽:约 1 万字符 ≈ 8-20 秒,2 万字符 ≈ 20-40 秒。engineTimeoutMs 必须小于宿主(WorkBuddy/dsh/qoder)自身的超时,否则宿主先断开,代理还在等页面。",
+  "promptBudget": {
+    "systemMax": 6000,
+    "msgMax": 3000,
+    "toolMsgMax": 3000,
+    "toolsMax": 5000,
+    "digestMax": 1800,
+    "totalMax": 20000
+  },
+  "engineTimeoutMs": 120000,
+  "nudge": {
+    "maxRounds": 1,
+    "budgetMs": 200000,
+    "comment": "续跑纠偏:模型用'我已查看/请告诉我下一步'这类话收尾、但任务没交付时,自动追加一条续跑指令重问。maxRounds 是重问次数(每轮约 20-40 秒,别调大);budgetMs 是单次请求总耗时上限,超了就不再重问。"
+  },
+  "guest": {
+    "enabled": true,
+    "cdp": "http://127.0.0.1:9225",
+    "comment": "游客通道:接一份独立的 Chrome profile,以未登录身份访问 chatgpt.com。匿名状态可做纯文本对话(额度更低、能力更弱),不能上传附件。用途是分担主号请求,降低被风控的概率。"
+  },
+  "web": {
+    "url": "https://chatgpt.com/",
+    "comment": "网页入口。用根路径而不是 /c/xxx:每次请求都会跳回新对话,避免网页端上下文无限增长。"
+  },
+  "images": {
+    "enabled": true,
+    "uploadDir": "data/uploads",
+    "outputDir": "data/output",
+    "maxImages": 4,
+    "maxBytes": 10485760
+  },
+  "selfsetup": {
+    "auto": true,
+    "allowAnyPackage": false,
+    "allowedPackages": ["playwright-core", "playwright"],
+    "comment": "auto=true 时服务启动会自检 Node/playwright-core/Chrome/CDP 端口并自动补齐。allowedPackages 是允许自动 npm install 的白名单:接口可被模型间接驱动,不设白名单等于开放远程装包。"
+  },
+  "lanes": {
+    "chatgpt-web": { "cdp": "http://127.0.0.1:9224", "profile": "C:\\chatgpt-chrome-profile" },
+    "chatgpt-guest": { "cdp": "http://127.0.0.1:9225", "profile": "C:\\chatgpt-guest-profile" },
+    "comment": "profile 必须是浏览器真实的用户数据目录。自举拉起浏览器时若换目录,等于开了一份没登录的新浏览器,端口通了但账号没登。"
+  }
+}
